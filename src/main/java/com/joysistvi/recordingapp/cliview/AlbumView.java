@@ -46,15 +46,15 @@ public class AlbumView {
                     pressEnterToContinue();
                     break;
                 case 5:
-                    promptArchiveAlbums();
+                    promptArchiveAlbum();
                     pressEnterToContinue();
                     break;
                 case 6:
-                    promptRestoreAlbums();
+                    promptRestoreAlbum();
                     pressEnterToContinue();
                     break;
                 case 7:
-                    promptDeleteAlbums();
+                    promptDeleteAlbum();
                     pressEnterToContinue();
                     break;
                 case 0:
@@ -125,7 +125,7 @@ public class AlbumView {
         }
     }
 
-    public void promptDeleteAlbums() {
+    public void promptDeleteAlbum() {
         System.out.println("\n=== DELETE Album ===");
         displayAllAlbums();
         int id = promptForInt("Enter albums ID to delete: ");
@@ -138,7 +138,7 @@ public class AlbumView {
         }
     }
 
-    public void promptArchiveAlbums() {
+    public void promptArchiveAlbum() {
         System.out.println("\n=== ARCHIVE Albums ===");
         displayAllAlbums();
         int id = promptForInt("Enter album ID to archive: ");
@@ -151,7 +151,7 @@ public class AlbumView {
         }
     }
 
-    public void promptRestoreAlbums() {
+    public void promptRestoreAlbum() {
         System.out.println("\n=== RESTORE Album ===");
         List<Album> archivedAlbums = albumService.getAllArchivedAlbums();
         printAlbumsTable("\n----- Archived Albums -----", archivedAlbums, "No archived albums found.");
