@@ -95,7 +95,8 @@ public class PlaylistRepositoryImpl implements PlaylistRepository {
         }
     }
 
-    @Override public List<Playlist> searchByName(String keyword) {
+    @Override
+    public List<Playlist> searchByName(String keyword) {
         List<Playlist> playlists = new ArrayList<>();
         String query = "SELECT id, name, user_id, is_archived "
                 + "FROM playlists WHERE is_archived = 0 AND name LIKE ? ORDER BY id ASC";

@@ -100,7 +100,7 @@ public class App {
             pressEnterToContinue();
 
             if ("ADMIN".equalsIgnoreCase(currentUser.getRole())) {
-                adminDashboard();
+                dashboard();
             } else {
                 userDashboard(currentUser);
             }
@@ -173,7 +173,7 @@ public class App {
         }
     }
 
-    private void adminDashboard() {
+    private void dashboard() {
         while (true) {
             clearScreen();
             System.out.println("\n=== ADMIN DASHBOARD ===");

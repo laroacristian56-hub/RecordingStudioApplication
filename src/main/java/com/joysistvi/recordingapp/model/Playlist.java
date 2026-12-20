@@ -41,6 +41,10 @@ public class Playlist {
         return archived;
     }
 
+    public boolean getArchived() {
+        return archived;
+    }
+
     public void setArchived(boolean archived) {
         this.archived = archived;
     }
