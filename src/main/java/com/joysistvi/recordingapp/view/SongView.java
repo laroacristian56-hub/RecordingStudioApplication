@@ -1,4 +1,4 @@
-package com.joysistvi.recordingapp.cliview;
+package com.joysistvi.recordingapp.view;
 
 import com.joysistvi.recordingapp.model.Song;
 import com.joysistvi.recordingapp.service.SongService;

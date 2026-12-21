@@ -1,10 +1,10 @@
 package com.joysistvi.recordingapp;
 
-import com.joysistvi.recordingapp.cliview.AlbumView;
-import com.joysistvi.recordingapp.cliview.ArtistView;
-import com.joysistvi.recordingapp.cliview.SongView;
-import com.joysistvi.recordingapp.cliview.PlaylistView;
-import com.joysistvi.recordingapp.cliview.UserView;
+import com.joysistvi.recordingapp.view.AlbumView;
+import com.joysistvi.recordingapp.view.ArtistView;
+import com.joysistvi.recordingapp.view.SongView;
+import com.joysistvi.recordingapp.view.PlaylistView;
+import com.joysistvi.recordingapp.view.UserView;
 import com.joysistvi.recordingapp.config.DbConnection;
 import com.joysistvi.recordingapp.model.User;
 import com.joysistvi.recordingapp.repository.AlbumRepository;
@@ -29,6 +29,7 @@ import com.joysistvi.recordingapp.service.UserService;
 import com.joysistvi.recordingapp.service.UserServiceImpl;
 
 import java.util.Scanner;
+import java.util.NoSuchElementException;
 
 // Starting point
 public class App {
@@ -80,8 +81,13 @@ public class App {
         UserView userView = new UserView(userService, scanner);
 
         App app = new App(scanner, userView, artistView, albumView, songView, playlistView);
-        app.run();
-        scanner.close();
+        try {
+            app.run();
+        } catch (NoSuchElementException e) {
+            System.out.println("\nInput stream closed. Exiting Recording Studio App.");
+        } finally {
+            scanner.close();
+        }
     }
 
     public void run() {

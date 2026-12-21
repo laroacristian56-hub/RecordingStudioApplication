@@ -1,6 +1,6 @@
 # Recording Studio Application
 
-A Java console application for managing a recording studio catalog of artists, albums, songs, users, and playlists. It uses JDBC and MySQL and is organized into model, repository, service, and console-view packages.
+A Java console application for managing a recording studio catalog of artists, albums, songs, users, and playlists. It uses JDBC and MySQL with model, repository, service, and view packages.
 
 ## Table of Contents
 
@@ -13,7 +13,8 @@ A Java console application for managing a recording studio catalog of artists, a
 - [Getting Started](#getting-started)
 - [Running the App](#running-the-app)
 - [Sample Usage](#sample-usage)
-- [Design Notes](#design-notes)
+- [Design Decisions](#design-decisions)
+- [Learning Path (3-Day Plan)](#learning-path-3-day-plan)
 - [Troubleshooting](#troubleshooting)
 - [Author](#author)
 - [Acknowledgements](#acknowledgements)
@@ -24,7 +25,7 @@ A Java console application for managing a recording studio catalog of artists, a
 - Register and log in with passwords hashed using BCrypt.
 - Assign `USER` and `ADMIN` roles. Registration creates a `USER`; admins can manage users, including their role and password.
 - Allow users to browse artists, albums, and songs, search songs, manage their own playlist, and add or remove songs from it.
-- Enforce one playlist per user in the service layer. This application-level rule is not backed by a checked-in database schema or a verified database `UNIQUE` constraint.
+- Enforce one playlist per user in both the service layer and the database schema.
 - Support many-to-many playlist/song associations through `playlist_songs`.
 - Search artists, albums, songs, users, and playlists.
 - Use `PreparedStatement` for SQL parameter binding.
@@ -48,7 +49,7 @@ A Java console application for managing a recording studio catalog of artists, a
 The application separates console interaction, business logic, and database access:
 
 ```text
-Console views (cliview)
+Console views (`view` package)
         |
         v
 Services (validation and application rules)
@@ -66,13 +67,15 @@ The `model` package contains the application entities. `config.DbConnection` pro
 
 ```text
 RecordingStudioApplication
+├── database
+│   └── studio_db.sql
 ├── pom.xml
 ├── README.md
 └── src/main/java/com/joysistvi/recordingapp
     ├── App.java
     ├── config
     │   └── DbConnection.java
-    ├── cliview
+    ├── view
     │   ├── AlbumView.java
     │   ├── ArtistView.java
     │   ├── PlaylistView.java
@@ -110,7 +113,7 @@ RecordingStudioApplication
 
 ## Database Design
 
-The connection configuration targets a MySQL database named `studio_db` on `localhost:3306`. The repository does not currently include a `database/schema.sql` file; create the database tables before running the application.
+The connection configuration targets a MySQL database named `studio_db` on `localhost:3306`. The complete schema is in [`database/studio_db.sql`](database/studio_db.sql). It creates the tables and relationships expected by the JDBC repositories, including a unique playlist owner and unique playlist/song pairs. It uses `CREATE TABLE IF NOT EXISTS`, so it is safe to rerun, but it does not update tables that already exist with a different structure.
 
 The JDBC code expects the following tables and columns:
 
@@ -123,7 +126,7 @@ The JDBC code expects the following tables and columns:
 | `playlists` | `id`, `name`, `user_id`, `is_archived` |
 | `playlist_songs` | `playlist_id`, `song_id` |
 
-The expected relationships are:
+The relationships are:
 
 ```mermaid
 erDiagram
@@ -134,7 +137,7 @@ erDiagram
     SONGS ||--o{ PLAYLIST_SONGS : appears_in
 ```
 
-Use integer IDs for primary and foreign keys, text columns for names and song details, and a boolean-compatible column for each `is_archived` field. `songs.length` stores text such as `3:45`. The playlist limit is checked by the service; add a unique constraint on `playlists.user_id` in your database if you also need the rule enforced at the database level.
+The schema uses integer IDs, text columns for names and song details, and boolean columns for archive flags. `songs.length` stores text such as `3:45`. It starts with empty tables so users register through the application and passwords are hashed with BCrypt; no plaintext demo credentials are included.
 
 ## Use Cases
 
@@ -177,7 +180,7 @@ cd RecordingStudioApplication
 
 ### 2. Create and configure the database
 
-Create a database named `studio_db`, then create the tables and columns listed in [Database Design](#database-design). No schema or sample-data SQL file is included in this repository.
+Run `database/studio_db.sql` in MySQL Workbench or the MySQL command-line client to create the database and tables. The script does not delete existing data. For an existing database, `CREATE TABLE IF NOT EXISTS` will leave existing tables unchanged, so check that their columns and constraints match the schema above.
 
 Open `src/main/java/com/joysistvi/recordingapp/config/DbConnection.java` and set the JDBC URL, username, and password for your MySQL installation. The defaults currently target `jdbc:mysql://localhost:3306/studio_db` with the MySQL user `root`. Do not commit real database credentials.
 
@@ -228,16 +231,34 @@ After a regular user logs in:
 0. Logout
 ```
 
-Administrators can access song, artist, album, playlist, and user management menus.
+After an administrator logs in, the admin dashboard provides song, artist, album, playlist, and user management. Typical admin work is to create an artist, add an album for that artist, add songs to the album, search for a record, then archive or restore it from the relevant management menu. Permanent deletion asks for confirmation.
 
-## Design Notes
+A typical user flow is:
+
+1. Register an account; it receives the `USER` role.
+2. Log in, browse the catalog, and search songs by title.
+3. Create a playlist, then use **Add / Remove Songs in Playlist** to manage its songs.
+4. Log out to return to the authentication menu.
+
+To use the admin flow on a fresh database, register an account first and promote it using the SQL statement in [Use Cases](#use-cases). Log in again to see the admin dashboard.
+
+## Design Decisions
 
 - Passwords are hashed with BCrypt on account creation and when an administrator changes a password.
 - SQL values are passed through `PreparedStatement` parameters.
 - Active and archived records are handled separately by repository queries.
 - Playlist ownership is restricted through the logged-in user's ID in the user-facing menu.
-- The one-playlist-per-user rule is enforced in the service layer; a database constraint is recommended for stronger enforcement.
+- The one-playlist-per-user rule is checked in the service layer and enforced by a unique `playlists.user_id` constraint in the included schema.
 - Services perform validation and print validation feedback; repositories execute SQL and report SQL errors to the console.
+- The schema is empty by default so every stored password is created through the BCrypt hashing path in the app.
+
+## Learning Path (3-Day Plan)
+
+| Day | Focus | Suggested work |
+|---|---|---|
+| 1 | Models and database | Review the entity classes, run `database/studio_db.sql`, and trace how repositories map JDBC rows to models. |
+| 2 | Services and CRUD | Follow create, update, search, archive, and restore operations from a console view through its service and repository. |
+| 3 | Authentication and playlists | Trace BCrypt login and role-based menus, then exercise playlist ownership and song association flows. |
 
 ## Troubleshooting
 

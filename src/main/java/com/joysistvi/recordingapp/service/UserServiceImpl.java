@@ -129,8 +129,13 @@ public class UserServiceImpl implements UserService {
             return null;
         }
 
-        if (BCrypt.checkpw(rawPassword, existing.getPassword())) {
-            return existing;
+        try {
+            if (BCrypt.checkpw(rawPassword, existing.getPassword())) {
+                return existing;
+            }
+        } catch (IllegalArgumentException e) {
+            // Reject legacy or malformed database values instead of failing login.
+            System.out.println("Login failed. Check your username and password.");
         }
         return null;
     }

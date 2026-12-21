@@ -1,4 +1,4 @@
-package com.joysistvi.recordingapp.cliview;
+package com.joysistvi.recordingapp.view;
 
 import com.joysistvi.recordingapp.model.Playlist;
 import com.joysistvi.recordingapp.model.Song;
@@ -245,12 +245,21 @@ public class PlaylistView {
     }
 
     private void display(String title, List<Playlist> playlists, String emptyMessage) {
+        String border = "+--------+--------------------------------+------------+";
         System.out.println("\n--- " + title + " ---");
-        System.out.printf("%-6s %-30s %-10s%n", "ID", "Name", "User ID");
-        if (playlists == null || playlists.isEmpty()) { System.out.println(emptyMessage); return; }
-        for (Playlist playlist : playlists) {
-            System.out.printf("%-6d %-30s %-10d%n", playlist.getId(), playlist.getName(), playlist.getUserId());
+        System.out.println(border);
+        System.out.printf("| %-6s | %-30s | %-10s |%n", "ID", "Name", "User ID");
+        System.out.println(border);
+        if (playlists == null || playlists.isEmpty()) {
+            System.out.printf("| %-54s |%n", truncate(emptyMessage, 54));
+            System.out.println(border);
+            return;
         }
+        for (Playlist playlist : playlists) {
+            System.out.printf("| %-6d | %-30s | %-10d |%n",
+                    playlist.getId(), truncate(playlist.getName(), 30), playlist.getUserId());
+        }
+        System.out.println(border);
     }
 
     private int promptForInt(String prompt) {
