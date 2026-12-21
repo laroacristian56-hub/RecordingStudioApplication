@@ -171,8 +171,8 @@ UPDATE users SET role = 'ADMIN' WHERE username = 'your_username';
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/laroacristian56-hub/b526-csp1-laroa-johnCristian.git
-cd b526-csp1-laroa-johnCristian
+git clone https://github.com/laroacristian56-hub/RecordingStudioApplication.git
+cd RecordingStudioApplication
 ```
 
 ### 2. Create and configure the database
