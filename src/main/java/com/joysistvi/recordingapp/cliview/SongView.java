@@ -16,6 +16,7 @@ public class SongView {
 
     public void handleMenu() {
         while (true) {
+            clearScreen();
             System.out.println("\n=== SONG MANAGEMENT ===");
             System.out.println("1. View All Active Songs");
             System.out.println("2. Create Song");
@@ -27,6 +28,7 @@ public class SongView {
             System.out.println("0. Back");
 
             int choice = promptForInt("Choose an option: ");
+            clearScreen();
             switch (choice) {
                 case 1:
                     displayAllSongs();
@@ -82,6 +84,7 @@ public class SongView {
 
         if (songService.createSong(title, genre, length, albumId)) {
             System.out.println("Song created successfully.");
+            displayAllSongs();
         } else {
             System.out.println("Failed to create song.");
         }
@@ -103,17 +106,13 @@ public class SongView {
         String length = promptOptionalString("Length (e.g. 03:45)", existingSong.getLength());
         int albumId = promptOptionalInt("Album ID", existingSong.getAlbumId());
 
-        // Kung individual parameters ang tinatanggap ng songService.updateSong mo:
-        songService.updateSong(id, title, genre, length, albumId);
-
-        // O kung Song object ang tinatanggap ng songService.updateSong mo:
-        // existingSong.setTitle(title);
-        // existingSong.setGenre(genre);
-        // existingSong.setLength(length);
-        // existingSong.setAlbumId(albumId);
-        // songService.updateSong(existingSong);
-
-        System.out.println("Song updated successfully.");
+        boolean updated = songService.updateSong(id, title, genre, length, albumId);
+        if (updated) {
+            System.out.println("Song updated successfully.");
+            displayAllSongs();
+        } else {
+            System.out.println("Failed to update song.");
+        }
     }
 
     public void promptSearchSongs() {
@@ -151,9 +150,15 @@ public class SongView {
 
     public void promptDeleteSong() {
         System.out.println("\n--- Delete Song ---");
+        displayAllSongs();
         int id = promptForInt("Enter song ID to delete permanently: ");
+        if (!confirm("Permanently delete this song? (Y/N): ")) {
+            System.out.println("Song deletion cancelled.");
+            return;
+        }
         if (songService.deleteSong(id)) {
             System.out.println("Song deleted successfully.");
+            displayAllSongs();
         } else {
             System.out.println("Failed to delete song.");
         }
@@ -229,6 +234,25 @@ public class SongView {
     private void pressEnterToContinue() {
         System.out.print("\nPress Enter to continue...");
         scanner.nextLine();
+    }
+
+    private boolean confirm(String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String answer = scanner.nextLine().trim();
+            if (answer.equalsIgnoreCase("y")) {
+                return true;
+            }
+            if (answer.equalsIgnoreCase("n")) {
+                return false;
+            }
+            System.out.println("Please enter Y or N.");
+        }
+    }
+
+    private void clearScreen() {
+        System.out.print("\033[H\033[2J");
+        System.out.flush();
     }
 
     private int promptForInt(String promptMessage) {

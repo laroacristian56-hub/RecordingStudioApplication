@@ -17,6 +17,7 @@ public class ArtistView {
 
     public void handleMenu() {
         while (true) {
+            clearScreen();
             System.out.println("\n=== ARTIST MANAGEMENT ===");
             System.out.println("1. View All Active Artists");
             System.out.println("2. Create Artist");
@@ -28,6 +29,7 @@ public class ArtistView {
             System.out.println("0. Back");
 
             int choice = promptForInt("Choose an option: ");
+            clearScreen();
             switch (choice) {
                 case 1:
                     displayAllArtists();
@@ -80,6 +82,7 @@ public class ArtistView {
         boolean created = artistService.createArtist(name);
         if (created) {
             System.out.println("Artist '" + name.trim() + "' created successfully!");
+            displayAllArtists();
         } else {
             System.out.println("Failed to create artist.");
         }
@@ -123,10 +126,15 @@ public class ArtistView {
         System.out.println("\n=== DELETE Artist ===");
         displayAllArtists();
         int id = promptForInt("Enter artist ID to delete: ");
+        if (!confirm("Permanently delete this artist? (Y/N): ")) {
+            System.out.println("Artist deletion cancelled.");
+            return;
+        }
 
         boolean deleted = artistService.deleteArtist(id);
         if (deleted) {
             System.out.println("Artist ID " + id + " deleted successfully!");
+            displayAllArtists();
         } else {
             System.out.println("No artist deleted (check ID or input).");
         }
@@ -216,6 +224,25 @@ public class ArtistView {
     private void pressEnterToContinue() {
         System.out.print("\nPress Enter to continue...");
         scanner.nextLine();
+    }
+
+    private boolean confirm(String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String answer = scanner.nextLine().trim();
+            if (answer.equalsIgnoreCase("y")) {
+                return true;
+            }
+            if (answer.equalsIgnoreCase("n")) {
+                return false;
+            }
+            System.out.println("Please enter Y or N.");
+        }
+    }
+
+    private void clearScreen() {
+        System.out.print("\033[H\033[2J");
+        System.out.flush();
     }
 
     private int promptForInt(String promptMessage) {

@@ -72,7 +72,7 @@ public class App {
 
         PlaylistRepository playlistRepository = new PlaylistRepositoryImpl(db);
         PlaylistService playlistService = new PlaylistServiceImpl(playlistRepository);
-        PlaylistView playlistView = new PlaylistView(playlistService, scanner);
+        PlaylistView playlistView = new PlaylistView(playlistService, songService, scanner);
 
         // 4. Wire User (Repository -> Service -> View)
         UserRepository userRepository = new UserRepositoryImpl(db);
@@ -116,6 +116,8 @@ public class App {
             System.out.println("\n=== USER DASHBOARD ===");
             System.out.println("1. Browse Artists, Albums, Songs");
             System.out.println("2. Search Songs");
+            System.out.println("3. Manage Playlist");
+            System.out.println("4. Add / Remove Songs in Playlist");
             System.out.println("0. Logout");
 
             int choice = promptForInt("Choice: ");
@@ -126,6 +128,14 @@ public class App {
                     clearScreen();
                     songView.promptSearchSongs();
                     pressEnterToContinue();
+                }
+                case 3 -> {
+                    clearScreen();
+                    playlistView.handleUserMenu(currentUser.getId());
+                }
+                case 4 -> {
+                    clearScreen();
+                    playlistView.handleManageSongsInPlaylist(currentUser.getId());
                 }
                 case 0 -> {
                     clearScreen();
@@ -192,7 +202,10 @@ public class App {
                 case 4 -> playlistView.handleMenu();
                 case 5 -> userView.handleMenu();
                 case 0 -> { return; }
-                default -> System.out.println("Invalid choice. Please try again.");
+                default -> {
+                    System.out.println("Invalid choice. Please try again.");
+                    pressEnterToContinue();
+                }
             }
         }
     }
@@ -200,12 +213,14 @@ public class App {
     private User showAuthMenuAndAuthenticate() {
         clearScreen();
         while (true) {
+            clearScreen();
             System.out.println("\n=== RECORDING STUDIO APP ===");
             System.out.println("1. Login");
             System.out.println("2. Register Account");
             System.out.println("3. Exit");
 
             int choice = promptForInt("Choose an option: ");
+            clearScreen();
 
             switch (choice) {
                 case 1:

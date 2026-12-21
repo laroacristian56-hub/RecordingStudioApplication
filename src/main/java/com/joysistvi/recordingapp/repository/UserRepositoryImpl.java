@@ -110,14 +110,17 @@ public class UserRepositoryImpl implements UserRepository {
 
     @Override
     public boolean update(User user) {
-        String query = "UPDATE users SET username = ?, email = ? WHERE id = ?";
+        String query = "UPDATE users SET username = ?, password = ?, email = ?, role = ? "
+                + "WHERE id = ? AND is_archived = 0";
 
         try (Connection conn = dbConnection.connect();
              PreparedStatement prep = conn.prepareStatement(query)) {
 
             prep.setString(1, user.getUsername());
-            prep.setString(2, user.getEmail());
-            prep.setInt(3, user.getId());
+            prep.setString(2, user.getPassword());
+            prep.setString(3, user.getEmail());
+            prep.setString(4, user.getRole());
+            prep.setInt(5, user.getId());
             return prep.executeUpdate() > 0;
         } catch (SQLException e) {
             System.out.println("Repository Error (update): " + e.getMessage());
@@ -200,7 +203,7 @@ public class UserRepositoryImpl implements UserRepository {
     // Sa UserRepositoryImpl (JDBC)
     @Override
     public User findById(int id) {
-        String sql = "SELECT * FROM users WHERE id = ?";
+        String sql = "SELECT * FROM users WHERE id = ? AND is_archived = 0";
         try (Connection conn = dbConnection.connect();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
 
@@ -221,6 +224,7 @@ public class UserRepositoryImpl implements UserRepository {
         user.setId(rs.getInt("id"));
         user.setUsername(rs.getString("username"));
         user.setPassword(rs.getString("password"));
+        user.setEmail(rs.getString("email"));
         user.setRole(rs.getString("role"));
         // Kung may archived / active column ang users table mo:
         // user.setArchived(rs.getBoolean("archived"));

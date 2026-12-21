@@ -2,6 +2,8 @@ package com.joysistvi.recordingapp.repository;
 
 import com.joysistvi.recordingapp.config.DbConnection;
 import com.joysistvi.recordingapp.model.Playlist;
+import com.joysistvi.recordingapp.model.Song;
+
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -121,4 +123,110 @@ public class PlaylistRepositoryImpl implements PlaylistRepository {
                 rs.getBoolean("is_archived")
         );
     }
+
+
+    // Additional Methods
+
+    @Override
+    public List<Playlist> findByUserId(int userId) {
+        List<Playlist> playlists = new ArrayList<>();
+        String sql = "SELECT p.id, p.name, p.user_id, p.is_archived " +
+                "FROM playlists p " +
+                "JOIN users u ON p.user_id = u.id " +
+                "WHERE p.user_id = ? " +
+                "ORDER BY p.id ASC";
+
+        try (Connection conn = dbConnection.connect();
+             PreparedStatement prep = conn.prepareStatement(sql)) {
+
+            prep.setInt(1, userId);
+            try (ResultSet rs = prep.executeQuery()) {
+                while (rs.next()) {
+                    playlists.add(new Playlist(
+                            rs.getInt("id"),
+                            rs.getString("name"),
+                            rs.getInt("user_id"),
+                            rs.getBoolean("is_archived")
+                    ));
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Repository Error (findByUserId): " + e.getMessage());
+        }
+        return playlists;
+    }
+
+    @Override
+    public List<Song> findSongsByPlaylistId(int playlistId) {
+        List<Song> songs = new ArrayList<>();
+        String query = "SELECT s.id, s.title, s.genre, s.length, s.album_id, al.name AS album_name " +
+                "FROM playlist_songs ps " +
+                "JOIN songs s ON ps.song_id = s.id " +
+                "JOIN albums al ON s.album_id = al.id " +
+                "WHERE ps.playlist_id = ? AND s.is_archived = 0 " +
+                "ORDER BY s.id ASC";
+
+        try (Connection conn = dbConnection.connect();
+             PreparedStatement prep = conn.prepareStatement(query)) {
+
+            prep.setInt(1, playlistId);
+            try (ResultSet rs = prep.executeQuery()) {
+                while (rs.next()) {
+                    songs.add(new Song(
+                            rs.getInt("id"),
+                            rs.getString("title"),
+                            rs.getString("genre"),
+                            rs.getString("length"),
+                            rs.getInt("album_id"),
+                            rs.getString("album_name")
+                    ));
+                }
+            }
+        } catch (SQLException e) {
+            System.out.println("Repository Error (findSongsByPlaylistId): " + e.getMessage());
+        }
+        return songs;
+    }
+
+    @Override
+    public boolean addSongToPlaylist(int playlistId, int songId) {
+        String query = "INSERT INTO playlist_songs (playlist_id, song_id) VALUES (?, ?)";
+
+        try (Connection conn = dbConnection.connect();
+             PreparedStatement prep = conn.prepareStatement(query)) {
+
+            prep.setInt(1, playlistId);
+            prep.setInt(2, songId);
+            return prep.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.out.println("Repository Error (addSongToPlaylist): " + e.getMessage());
+            return false;
+        }
+    }
+
+    @Override
+    public boolean removeSongsFromPlaylist(int playlistId, int songId) {
+        String query = "DELETE FROM playlist_songs WHERE playlist_id = ? AND song_id = ?";
+
+        try (Connection conn = dbConnection.connect();
+             PreparedStatement prep = conn.prepareStatement(query)) {
+
+            prep.setInt(1, playlistId);
+            prep.setInt(2, songId);
+            return prep.executeUpdate() > 0;
+        } catch (SQLException e) {
+            System.out.println("Repository Error (removeSongFromPlaylist): " + e.getMessage());
+            return false;
+        }
+    }
+
+    private Playlist mapRow(ResultSet rs) throws SQLException {
+        return new Playlist(
+                rs.getInt("id"),
+                rs.getString("name"),
+                rs.getInt("user_id"),
+                rs.getBoolean("is_archived")
+        );
+    }
+
 }

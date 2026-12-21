@@ -43,7 +43,7 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public boolean updateUser(int id, String username, String email) {
+    public boolean updateUser(int id, String username, String rawPassword, String email, String role) {
         if (id <= 0) {
             System.out.println("Validation Error: User ID must be greater than 0.");
             return false;
@@ -51,8 +51,33 @@ public class UserServiceImpl implements UserService {
         if (!isValidUserProfile(username, email)) {
             return false;
         }
+        if (role == null || (!role.equalsIgnoreCase("ADMIN") && !role.equalsIgnoreCase("USER"))) {
+            System.out.println("Validation Error: Role must be ADMIN or USER.");
+            return false;
+        }
 
-        User user = new User(id, username.trim(), null, email.trim(), null);
+        User existing = userRepository.findById(id);
+        if (existing == null) {
+            System.out.println("Validation Error: User not found.");
+            return false;
+        }
+
+        User usernameOwner = userRepository.findByUsername(username.trim());
+        if (usernameOwner != null && usernameOwner.getId() != id) {
+            System.out.println("Validation Error: Username already exists.");
+            return false;
+        }
+
+        String passwordToStore = existing.getPassword();
+        if (rawPassword != null && !rawPassword.trim().isEmpty()) {
+            if (rawPassword.trim().length() < 6) {
+                System.out.println("Validation Error: Password must be at least 6 characters.");
+                return false;
+            }
+            passwordToStore = BCrypt.hashpw(rawPassword.trim(), BCrypt.gensalt());
+        }
+
+        User user = new User(id, username.trim(), passwordToStore, email.trim(), role.trim().toUpperCase());
         return userRepository.update(user);
     }
 

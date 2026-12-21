@@ -8,6 +8,12 @@ public class Playlist {
 
     public Playlist() {}
 
+    public Playlist(int id, String name, int userId) {
+        this.id = id;
+        this.name = name;
+        this.userId = userId;
+    }
+
     public Playlist(String name, int userId) {
         this.name = name;
         this.userId = userId;
@@ -42,10 +48,12 @@ public class Playlist {
     }
 
     public boolean getArchived() {
+
         return archived;
     }
 
     public void setArchived(boolean archived) {
+
         this.archived = archived;
     }
 

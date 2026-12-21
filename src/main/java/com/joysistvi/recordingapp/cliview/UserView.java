@@ -16,6 +16,7 @@ public class UserView {
 
     public void handleMenu() {
         while (true) {
+            clearScreen();
             System.out.println("\n=== USERS MANAGEMENT ===");
             System.out.println("1. View All Active Users");
             System.out.println("2. Create User");
@@ -27,6 +28,7 @@ public class UserView {
             System.out.println("0. Back");
 
             int choice = promptForInt("Choose an option: ");
+            clearScreen();
             switch (choice) {
                 case 1:
                     displayAllUsers();
@@ -95,6 +97,7 @@ public class UserView {
         boolean created = userService.createUser(username, password, email);
         if (created) {
             System.out.println("User '" + username.trim() + "' registered successfully!");
+            displayAllUsers();
         } else {
             System.out.println("Failed to create/register user.");
         }
@@ -149,10 +152,15 @@ public class UserView {
         System.out.println("\n=== DELETE User ===");
         displayAllUsers();
         int id = promptForInt("Enter user ID to permanently delete: ");
+        if (!confirm("Permanently delete this user? (Y/N): ")) {
+            System.out.println("User deletion cancelled.");
+            return;
+        }
 
         boolean deleted = userService.deleteUser(id);
         if (deleted) {
             System.out.println("User ID " + id + " deleted successfully!");
+            displayAllUsers();
         } else {
             System.out.println("No user deleted (check ID or input).");
         }
@@ -208,6 +216,11 @@ public class UserView {
         scanner.nextLine();
     }
 
+    private void clearScreen() {
+        System.out.print("\033[H\033[2J");
+        System.out.flush();
+    }
+
     private int promptForInt(String promptMessage) {
         while (true) {
             System.out.print(promptMessage);
@@ -233,22 +246,17 @@ public class UserView {
 
         String username = promptOptionalString("Username", existingUser.getUsername());
         String role = promptOptionalString("Role (ADMIN/USER)", existingUser.getRole());
+        String email = promptOptionalString("Email", existingUser.getEmail());
+        System.out.print("New password (Enter to keep current): ");
+        String rawPassword = scanner.nextLine();
 
-        // Hindi ipapakita ang actual password sa prompt para clean at safe:
-        System.out.print("Password (Enter to keep current): ");
-        String rawPassword = scanner.nextLine().trim();
-        String password = rawPassword.isEmpty() ? existingUser.getPassword() : rawPassword;
-
-        // Kung individual parameters ang tinatanggap ng userService.updateUser mo:
-        userService.updateUser(id, username, password);
-
-        // O kung User object ang tinatanggap ng userService.updateUser mo:
-        // existingUser.setUsername(username);
-        // existingUser.setPassword(password);
-        // existingUser.setRole(role);
-        // userService.updateUser(existingUser);
-
-        System.out.println("User updated successfully.");
+        boolean updated = userService.updateUser(id, username, rawPassword, email, role);
+        if (updated) {
+            System.out.println("User updated successfully.");
+            displayAllUsers();
+        } else {
+            System.out.println("Failed to update user.");
+        }
     }
 
     // Para sa String fields: blank / Enter = retain current value
@@ -256,6 +264,20 @@ public class UserView {
         System.out.print(label + " [" + currentValue + "] (Enter to keep): ");
         String input = scanner.nextLine().trim();
         return input.isEmpty() ? currentValue : input;
+    }
+
+    private boolean confirm(String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String answer = scanner.nextLine().trim();
+            if (answer.equalsIgnoreCase("y")) {
+                return true;
+            }
+            if (answer.equalsIgnoreCase("n")) {
+                return false;
+            }
+            System.out.println("Please enter Y or N.");
+        }
     }
 
     // Para sa int fields (hal. length, releaseYear, ID): blank / Enter = retain current value

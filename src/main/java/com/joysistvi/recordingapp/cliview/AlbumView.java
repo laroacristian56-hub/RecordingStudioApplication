@@ -16,6 +16,7 @@ public class AlbumView {
 
     public void handleMenu() {
         while (true) {
+            clearScreen();
             System.out.println("\n=== MANAGE ALBUMS ===");
             System.out.println("1. View All Albums");
             System.out.println("2. Create Album");
@@ -27,6 +28,7 @@ public class AlbumView {
             System.out.println("0. Back");
 
             int choice = promptForInt("Choose an option: ");
+            clearScreen();
             switch (choice) {
                 case 1 -> {
                     displayAllAlbums();
@@ -80,6 +82,7 @@ public class AlbumView {
         boolean created = albumService.createAlbum(name, year, artistId);
         if (created) {
             System.out.println("Album '" + name.trim() + "' created successfully!");
+            displayAllAlbums();
         } else {
             System.out.println("Failed to create album.");
         }
@@ -104,18 +107,28 @@ public class AlbumView {
         existingAlbum.setYear(year);
         existingAlbum.setArtistId(artistId);
 
-        albumService.updateAlbum(id, name, year, artistId);
-        System.out.println("Album updated successfully.");
+        boolean updated = albumService.updateAlbum(id, name, year, artistId);
+        if (updated) {
+            System.out.println("Album updated successfully.");
+            displayAllAlbums();
+        } else {
+            System.out.println("Failed to update album.");
+        }
     }
 
     public void promptDeleteAlbum() {
         System.out.println("\n=== DELETE Album ===");
         displayAllAlbums();
         int id = promptForInt("Enter album ID to delete: ");
+        if (!confirm("Permanently delete this album? (Y/N): ")) {
+            System.out.println("Album deletion cancelled.");
+            return;
+        }
 
         boolean deleted = albumService.deleteAlbum(id);
         if (deleted) {
             System.out.println("Album ID " + id + " deleted successfully!");
+            displayAllAlbums();
         } else {
             System.out.println("No album deleted (check ID or input).");
         }
@@ -226,6 +239,25 @@ public class AlbumView {
     private void pressEnterToContinue() {
         System.out.print("\nPress Enter to continue...");
         scanner.nextLine();
+    }
+
+    private boolean confirm(String prompt) {
+        while (true) {
+            System.out.print(prompt);
+            String answer = scanner.nextLine().trim();
+            if (answer.equalsIgnoreCase("y")) {
+                return true;
+            }
+            if (answer.equalsIgnoreCase("n")) {
+                return false;
+            }
+            System.out.println("Please enter Y or N.");
+        }
+    }
+
+    private void clearScreen() {
+        System.out.print("\033[H\033[2J");
+        System.out.flush();
     }
 
     private int promptForInt(String promptMessage) {
